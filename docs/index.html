@@ -1,0 +1,79 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <title>AxiomOS Package Repository</title>
+    <style>
+        body { background-color: #0F1B2D; color: #4ECDC4; font-family: 'Fira Code', monospace; padding: 20px; }
+        #terminal { background: rgba(0,0,0,0.5); padding: 20px; border-radius: 8px; min-height: 300px; border: 1px solid #4ECDC4; }
+        .input-line { display: flex; margin-top: 10px; }
+        .prompt { margin-right: 10px; }
+        input[type="text"] { background: transparent; border: none; color: white; font-family: inherit; font-size: 16px; outline: none; flex-grow: 1; }
+        .output { color: #A0A0A0; margin-top: 10px; }
+        a { color: #FFD700; text-decoration: none; }
+        a:hover { text-decoration: underline; }
+    </style>
+</head>
+<body>
+    <h2>AxiomOS 官方资源终端</h2>
+    <div id="terminal">
+        <div id="output"></div>
+        <div class="input-line">
+            <span class="prompt">[guest@axiom ~]$</span>
+            <input type="text" id="cmdInput" autofocus placeholder="输入命令，例如: install axiom.exe" />
+        </div>
+    </div>
+
+    <script>
+        const output = document.getElementById('output');
+        const input = document.getElementById('cmdInput');
+
+        // 模拟包列表（未来你可以通过 JSON 加载）
+        const packageRegistry = {
+            "axiom.exe": "axiom.exe",
+            "math-symbols.db": "axiom_source.db"
+        };
+
+        input.addEventListener('keydown', function(e) {
+            if (e.key === 'Enter') {
+                const cmd = input.value.trim();
+                input.value = '';
+                
+                // 打印输入的命令
+                output.innerHTML += `<div>[guest@axiom ~]$ ${cmd}</div>`;
+
+                if (cmd.startsWith("install ")) {
+                    const pkgName = cmd.replace("install ", "").trim();
+                    handleInstall(pkgName);
+                } else if (cmd === "clear") {
+                    output.innerHTML = '';
+                } else if (cmd === "help") {
+                    output.innerHTML += `<div class="output">可用命令:<br>  install &lt;package&gt; - 下载并安装插件<br>  clear - 清空屏幕</div>`;
+                } else {
+                    output.innerHTML += `<div class="output">bash: ${cmd}: command not found</div>`;
+                }
+                // 滚动到底部
+                window.scrollTo(0, document.body.scrollHeight);
+            }
+        });
+
+        function handleInstall(pkg) {
+            if (packageRegistry[pkg]) {
+                output.innerHTML += `<div class="output">正在获取 ${pkg} ...</div>`;
+                
+                // 在浏览器中创建一个隐藏的 a 标签来触发下载
+                const link = document.createElement('a');
+                link.href = `./${packageRegistry[pkg]}`; // 相对于 docs 目录
+                link.download = pkg;
+                document.body.appendChild(link);
+                link.click();
+                document.body.removeChild(link);
+
+                output.innerHTML += `<div class="output" style="color: #4ECDC4;">下载任务已创建: ${pkg}</div>`;
+            } else {
+                output.innerHTML += `<div class="output" style="color: red;">错误: 找不到软件包 '${pkg}'</div>`;
+            }
+        }
+    </script>
+</body>
+</html>
